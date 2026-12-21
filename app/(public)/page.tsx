@@ -11,6 +11,9 @@ import { ArikoLogo } from "@/components/brand/ariko-logo";
 import { ProfanePreload } from "@/components/brand/profane-preload";
 import { BeanCover as BeanCoverArt } from "@/components/bean-cover";
 import { BeanCard } from "@/components/bean-card";
+import { ShowcaseEnhance } from "@/components/showcase/enhance";
+import { showcaseFor } from "@/components/showcase/registry";
+import { ProjectRail } from "@/app/(public)/_components/project-rail";
 
 export const dynamic = "force-dynamic";
 
@@ -108,6 +111,24 @@ export default async function DirectoryPage() {
   // own callback, because the inactive list is a second map that would
   // otherwise restart the stagger from zero halfway down the page.
   const plantSection = (plant: Plant, index: number) => {
+    // A plant with a showcase presents itself: its own section, in its own art
+    // direction, fed the same facts the generic section reads. It replaces the
+    // card row as well as the head — the section's "story" link is the way to
+    // the plant's page, where its pods and beans are.
+    const Showcase = showcaseFor(plant.slug);
+    if (Showcase) {
+      return (
+        <Showcase
+          key={plant.slug}
+          slug={plant.slug}
+          name={resolveText(plant.name, lang)}
+          description={resolveText(plant.description ?? "", lang).trim()}
+          lang={lang}
+          href={`/plant/${plant.slug}`}
+          url={plant.links?.[0]?.url}
+        />
+      );
+    }
     // A bean parented to BOTH the plant and one of its pods appears in each
     // place — multi-parent membership is by design.
     const entries = [
@@ -119,7 +140,7 @@ export default async function DirectoryPage() {
       // section itself is now nothing but the scroll-driven wrapper, and a
       // wrapper that also laid out its children would put the two animations'
       // transforms on the same box.
-      <section key={plant.slug} className="reveal">
+      <section key={plant.slug} id={plant.slug} className="reveal scroll-mt-8">
         <div
           className="reveal-in flex flex-col gap-5"
           style={{ "--i": index } as React.CSSProperties}
@@ -174,8 +195,20 @@ export default async function DirectoryPage() {
   };
 
   return (
-    <main className="pb-20">
+    <main className="pb-20" data-project-rail>
       <ProfanePreload />
+      {/* The contents, as a rail: one mark per plant below, in page order. */}
+      <ProjectRail
+        label={lang === "fr" ? "Projets" : "Projects"}
+        items={[...active, ...inactive].map((plant) => ({
+          slug: plant.slug,
+          name: resolveText(plant.name, lang),
+          logo: plant.logo ? cloudinaryThumb(plant.logo.url, { width: 96, height: 96 }) : undefined,
+        }))}
+      />
+      {/* Renders nothing: two gestures for the showcase galleries, which work
+          without it (components/showcase/enhance.tsx). */}
+      <ShowcaseEnhance />
       {/* No nav bar here: the landing wears the mark, centred, with room to breathe. */}
       <header className={`${GUTTER} flex justify-center py-16`}>
         <ArikoLogo title="Ariko" className="mark-in h-12 w-auto text-foreground sm:h-14" />

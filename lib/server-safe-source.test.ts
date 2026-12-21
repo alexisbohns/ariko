@@ -123,6 +123,18 @@ const SERVER_SAFE = [
   "components/staging/callout.tsx",
   "components/staging/quote.tsx",
   "components/staging/markdown-components.tsx",
+  // The showcases: a plant's own section on the home page. Each is a wall of
+  // markup with a script-free gallery in it, and the day one grows a useState
+  // "just for the carousel" the home page stops working with script off. The
+  // gestures HTML cannot spell live in components/showcase/enhance.tsx, which
+  // renders nothing (lib/showcase-source.test.ts).
+  "components/showcase/types.ts",
+  "components/showcase/registry.ts",
+  "components/showcase/pebbles.tsx",
+  "components/showcase/lasource.tsx",
+  "components/showcase/arkaik.tsx",
+  // The home page's contents rail — plain anchors in the shared Chrome.
+  "app/(public)/_components/project-rail.tsx",
 ];
 
 for (const path of SERVER_SAFE) {
