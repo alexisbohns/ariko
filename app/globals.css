@@ -308,3 +308,16 @@ body {
     animation: none;
   }
 }
+
+/*
+ * The home page's project rail jumps by anchor; with this the jump is a
+ * scroll, so the visitor sees how far down the project sits. CSS rather than
+ * script because the rail is plain anchors and must stay that — and scoped to
+ * the page that HAS the rail, so no prose page's in-document links change.
+ * Reduced motion keeps the instant jump.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(main[data-project-rail]) {
+    scroll-behavior: smooth;
+  }
+}

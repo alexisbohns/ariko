@@ -97,7 +97,8 @@ editor's node views draw their previews from those same files, so one slip
 there costs the public zone a boundary and leaves the preview and the page
 drawn alike, wrongly. They add no island.
 
-Today the public zone has THREE islands. `components/toc-rail.tsx` (1.2 kB) is
+Today the public zone has FOUR islands (the fourth, the showcases' gesture
+island, draws nothing — see the showcase bullet below). `components/toc-rail.tsx` (1.2 kB) is
 the mild one — `lib/toc-mount.test.ts` pins that it renders nothing until it
 mounts, so script-off the page is byte-for-byte what it was.
 
@@ -445,6 +446,36 @@ while quietly becoming false.
   them afterwards, so the most specific suggestion wins the same way in every
   scope. `lib/garden-map.test.ts` pins the rules,
   `lib/garden-map-source.test.ts` the boundary.
+- **A showcase is a plant's own section on the home page, and only its art is
+  its own.** `showcaseFor(slug)` (`components/showcase/registry.ts`) hands
+  `app/(public)/page.tsx` a section for `pbbls`, `lasource` and `arkaik`; every
+  other plant keeps the generic one, and the page — reading the public
+  dataset — still decides whether a plant is drawn at all, so a private plant
+  named in the registry stays off the page. The facts are Ariko's: name,
+  description, `/plant/<slug>` and the plant's first link arrive resolved as
+  `ShowcaseProps` (strings, never a `Plant` — `lib/data.ts` opens with
+  `node:fs` and a showcase is server-safe). "Since 2026" is hard-coded in each
+  section until the model has the field. Adding one is a component, a
+  stylesheet, its assets under `public/showcase/<name>/` and a line in the
+  registry. Four things pass `tsc`, `npm test` and `npm run build` while being
+  broken, and `lib/showcase-source.test.ts` pins each: the stylesheet is plain
+  global CSS written against generic names (`.stage`, `.phone`, `.band`), so
+  **every rule is scoped under the section's root class** or it restyles
+  another project's section; **font family names are prefixed per showcase**
+  (`"Lsc DynaPuff"`, `"Arkc DynaPuff"` — two cuts of one family under one name
+  merge, and each section draws with whichever file loaded last); every
+  `/showcase/…` path named exists in `public/`; and the root carries
+  `id={slug}`, which is what the home page's project rail links to. The
+  galleries are script-free — radios and `<label for>` for Pebbles and La
+  Source, a scroll-snap track with `#anchor` pager links for Arkaik — and
+  `components/showcase/enhance.tsx` is the one island: it renders `null` and
+  adds the two gestures HTML cannot spell, found by attribute
+  (`data-showcase-pan` pans the track instead of dragging the page to the
+  anchor, `data-showcase-swipe="<radio name>"` turns a swipe into the next
+  radio). The rail (`app/(public)/_components/project-rail.tsx`) is the shared
+  `Chrome` at the `left` magnet holding plain `#slug` anchors, drawn from `xl`
+  up; its smooth scroll is CSS in `app/globals.css`, scoped by
+  `main[data-project-rail]` so no prose page's in-document links change.
 - **`lib/palette.ts` is server-only; `lib/palette-items.ts` is the client
   half.** `lib/palette.ts` imports `lib/data.ts`, which opens with `node:fs`.
   Importing the wrong one from the palette component does not merely bloat the

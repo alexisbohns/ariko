@@ -1,0 +1,197 @@
+/* La Source — the home page's showcase, drawn in the project's own art direction.
+   Ported from explorations/showcase/lasource/c.html. Everything is scoped under
+   .lsc so nothing leaks to the rest of the site or to the other showcases.
+
+   The host site runs Tailwind v4 preflight. Where the mockup leaned on a browser
+   default that preflight removes, the value is stated explicitly below. */
+
+/* ------------------------------------------------------------------ the project's own type (copied from the La Source repo) */
+@font-face { font-family: "Lsc DynaPuff"; src: url("/showcase/lasource/fonts/dynapuff.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Lsc Agrave Pro"; src: url("/showcase/lasource/fonts/agrave-pro.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+.lsc, .lsc *, .lsc *::before, .lsc *::after { box-sizing: border-box; }
+/* preflight: img { max-width: 100%; height: auto } — the mockup sets no max-width on any image */
+.lsc img { max-width: none; }
+
+/* ------------------------------------------------------------------ La Source tokens: the card's front (debout.mjs) and back (banc.mjs) */
+.lsc {
+  --ink: #26211f; --deep: #1f4a41; --rust: #c0532a; --cream: #fbf6ea;
+  --water: #cdeae0;
+  position: relative; isolation: isolate; overflow: hidden;
+  background: var(--water); color: var(--deep);
+  font-family: "Lsc Agrave Pro", system-ui, sans-serif;
+  /* the mockup inherited these from its page body */
+  font-size: 16px; line-height: 1.5; font-weight: 400;
+  padding: 76px 0 64px;
+}
+/* the two banks: the pond is the section */
+.lsc .bank { position: absolute; left: 0; right: 0; height: 60px; z-index: 0; pointer-events: none; }
+.lsc .bank svg { display: block; width: 100%; height: 100%; }
+.lsc .bank.top { top: 0; } .lsc .bank.bottom { bottom: 0; z-index: 2; } /* the near bank runs in front of the knoll, so the knoll is rooted in it */
+.lsc .water { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.lsc .water svg.rings { position: absolute; overflow: visible; }
+.lsc .water img { position: absolute; height: auto; }
+
+.lsc .grid {
+  position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 0 40px;
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: end;
+}
+
+/* ------------------------------------------------------------------ info: B's column, the card's front */
+.lsc .info { display: flex; flex-direction: column; align-items: center; text-align: center; align-self: center; padding-bottom: 40px; }
+.lsc .emblem { width: 104px; height: auto; rotate: -3deg; filter: drop-shadow(3px 5px 0 rgba(38, 33, 31, .16)); }
+.lsc h2 { margin: 6px 0 0; width: min(420px, 100%); font: inherit; }
+.lsc h2 svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lsc .since { margin: 10px 0 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.lsc .since svg { display: block; width: 250px; height: 46px; overflow: visible; }
+.lsc .since span { font: 600 22px/1 "Lsc DynaPuff", system-ui; letter-spacing: .42em; margin-right: -.42em; color: var(--ink); }
+.lsc .lede { margin: 18px 0 0; max-width: 30ch; font-size: 19.5px; line-height: 1.45; font-weight: 500; color: var(--deep); text-wrap: balance; }
+.lsc .actions { margin-top: 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.lsc .play {
+  position: relative; display: grid; place-items: center; width: 190px; aspect-ratio: 133 / 136;
+  text-decoration: none; color: var(--deep); font: 600 25px/1.05 "Lsc DynaPuff", system-ui; text-align: center;
+  transition: rotate .4s cubic-bezier(.3, 1.6, .5, 1), scale .4s cubic-bezier(.3, 1.6, .5, 1);
+}
+.lsc .play > img.leaf { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; rotate: 8deg; }
+.lsc .play > img.lotus { position: absolute; width: 54px; left: -14px; bottom: 16px; }
+.lsc .play span { padding: 0 34px; translate: 4px -4px; }
+.lsc .play small { display: block; font-size: 16px; margin-top: 4px; }
+.lsc .play:hover { rotate: -4deg; scale: 1.04; }
+/* preflight: a { text-decoration: inherit } — the link is underlined, as the mockup had it */
+.lsc .more { font-family: "Lsc DynaPuff", system-ui; font-weight: 500; font-size: 15px; color: var(--deep); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.lsc .play:focus-visible, .lsc .more:focus-visible { outline: 3px dashed var(--rust); outline-offset: 4px; border-radius: 12px; }
+
+/* ------------------------------------------------------------------ the stage: the screen floats over the pond;
+   the gang watches from a grassy knoll. Three bands top to bottom — screen, the bubble, the audience — so the bubble can never sit on the screen or on a head.
+   The drawing is in 720 units (--u) so it scales as one picture. */
+.lsc .stage { position: relative; container-type: inline-size; width: 100%; max-width: 720px; justify-self: center; }
+.lsc .stage > * { --u: calc(100cqw / 720); }
+.lsc .stage > input { position: absolute; opacity: 0; pointer-events: none; }
+.lsc .screen { position: relative; height: calc(524 * var(--u)); }
+.lsc .screen > *, .lsc .crowd > * { position: absolute; }
+
+.lsc .phone {
+  z-index: 2; left: calc(235 * var(--u)); top: 0; width: calc(250 * var(--u));
+  background: var(--cream); border: calc(4 * var(--u)) solid var(--ink);
+  border-radius: calc(34 * var(--u)) calc(38 * var(--u)) calc(36 * var(--u)) calc(34 * var(--u));
+  padding: calc(10 * var(--u));
+  box-shadow: calc(9 * var(--u)) calc(12 * var(--u)) 0 rgba(47, 106, 92, .35);
+}
+.lsc .glass { position: relative; aspect-ratio: 923 / 2000; border-radius: calc(24 * var(--u)); overflow: hidden; border: 2.4px solid var(--ink); background: #ddd; }
+.lsc .glass img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; visibility: hidden; }
+
+/* in the water around the screen: Helena on her pad, Clawd on his, the owl on the frame */
+.lsc .deco { pointer-events: none; height: auto; }
+.lsc .wring { pointer-events: none; overflow: visible; }
+.lsc .helena-pad { left: calc(540 * var(--u)); top: calc(330 * var(--u)); width: calc(150 * var(--u)); }
+.lsc .helena-pad .leaf { width: 100%; aspect-ratio: 2 / 1; position: relative; }
+.lsc .helena-pad .leaf img { position: absolute; left: 0; top: 50%; width: 100%; translate: 0 -50%; scale: 1 .52; }
+.lsc .helena-pad .who { position: absolute; left: 50%; bottom: calc(36 * var(--u)); translate: -50% 0; width: calc(112 * var(--u)); }
+.lsc .clawd-pad { left: calc(70 * var(--u)); top: calc(380 * var(--u)); width: calc(120 * var(--u)); }
+.lsc .clawd-pad .leaf { width: 100%; aspect-ratio: 2 / 1; position: relative; }
+.lsc .clawd-pad .leaf img { position: absolute; left: 0; top: 50%; width: 100%; translate: 0 -50%; scale: 1 .52; }
+.lsc .clawd-pad .who { position: absolute; left: 50%; bottom: calc(26 * var(--u)); translate: -50% 0; width: calc(60 * var(--u)); }
+.lsc .owl { z-index: 3; left: calc(262 * var(--u)); top: calc(-62 * var(--u)); width: calc(70 * var(--u)); }
+.lsc .lotus1 { left: calc(160 * var(--u)); top: calc(120 * var(--u)); width: calc(40 * var(--u)); }
+.lsc .fly1 { left: calc(600 * var(--u)); top: calc(70 * var(--u)); width: calc(50 * var(--u)); rotate: 14deg; }
+.lsc .fly2 { left: calc(110 * var(--u)); top: calc(240 * var(--u)); width: calc(38 * var(--u)); rotate: -18deg; }
+
+/* the bubble band: one place for every line; the tail moves over the speaker (--sx: the speaker's x, in % of the stage) */
+.lsc .band { --bw: min(100% - 124px, 440px); position: relative; z-index: 4; display: grid; margin: calc(-34 * var(--u)) 0 0; }
+.lsc .say { grid-area: 1 / 1; position: relative; visibility: hidden; opacity: 0; }
+.lsc .say .box {
+  width: var(--bw); margin-inline: auto;
+  background: #fffdf6; border: 3px solid var(--ink); border-radius: 22px 26px 24px 20px;
+  padding: 12px 18px 14px; box-shadow: 3px 5px 0 rgba(38, 33, 31, .18);
+  transform-origin: 50% -30%; scale: .8;
+}
+.lsc .say b { display: block; font: 600 14px/1.2 "Lsc DynaPuff", system-ui; color: var(--rust); }
+.lsc .say p { margin: 4px 0 0; font-size: 16.5px; line-height: 1.35; font-weight: 500; color: var(--ink); text-wrap: pretty; }
+/* the tail points up at whoever is speaking, as far as the bubble's own width allows */
+.lsc .say .tail { position: absolute; left: clamp(calc(50% - var(--bw) / 2 + 34px), var(--sx), calc(50% + var(--bw) / 2 - 34px)); bottom: calc(100% - 3px); width: 0; height: 0; translate: -50% 0;
+  border-style: solid; border-width: 0 12px 20px; border-color: transparent transparent var(--ink); }
+.lsc .say .tail::after { content: ""; position: absolute; left: -8px; top: 6px; border-style: solid; border-width: 0 8px 15px; border-color: transparent transparent #fffdf6; }
+.lsc .navs { grid-area: 1 / 1; position: relative; pointer-events: none; }
+.lsc .nav { position: absolute; top: 50%; translate: 0 -50%; display: none; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--cream); color: var(--ink); border: 3px solid var(--ink); box-shadow: 2px 4px 0 rgba(38, 33, 31, .18); cursor: pointer; pointer-events: auto;
+  transition: scale .25s cubic-bezier(.3, 1.6, .5, 1); }
+.lsc .nav svg { display: block; width: 22px; height: 22px; }
+.lsc .nav:hover { scale: 1.1; } .lsc .nav:active { scale: .94; }
+.lsc .nav.prev { left: calc(50% - var(--bw) / 2 - 56px); } .lsc .nav.next { left: calc(50% + var(--bw) / 2 + 12px); }
+.lsc .s1 { --sx: 13%; } .lsc .s2 { --sx: 47%; } .lsc .s3 { --sx: 85%; } .lsc .s4 { --sx: 30%; }
+
+/* the audience on the knoll */
+.lsc .crowd { position: relative; height: calc(236 * var(--u)); }
+/* the knoll: a grassy rise coming out of the pond, a few stones at its foot */
+.lsc .deck { position: absolute; display: block; left: calc(-40 * var(--u)); width: calc(800 * var(--u)); top: calc(656 * var(--u)); height: calc(250 * var(--u)); z-index: 0; overflow: visible; }
+.lsc .tufts { left: calc(40 * var(--u)); right: calc(40 * var(--u)); top: calc(150 * var(--u)); z-index: 0; opacity: .9; pointer-events: none; }
+.lsc .tufts img { display: block; width: 100%; height: auto; }
+.lsc .who { display: block; height: auto; pointer-events: none; z-index: 1; }
+.lsc .who img { display: block; width: 100%; height: auto; }
+.lsc .who .talk { position: absolute; left: 0; bottom: 0; visibility: hidden; }
+.lsc label.who { pointer-events: auto; cursor: pointer; }
+.lsc .flip img { scale: -1 1; }
+.lsc .bench   { left: calc(300 * var(--u)); bottom: calc(18 * var(--u)); width: calc(250 * var(--u)); z-index: 1; }
+.lsc .michael { left: calc(-6 * var(--u)); bottom: calc(26 * var(--u)); width: calc(184 * var(--u)); z-index: 2; }
+.lsc .maggie  { left: calc(150 * var(--u)); bottom: calc(6 * var(--u)); width: calc(140 * var(--u)); z-index: 3; }
+.lsc .rico    { left: calc(282 * var(--u)); bottom: calc(40 * var(--u)); width: calc(112 * var(--u)); z-index: 2; }
+.lsc .mimi    { left: calc(420 * var(--u)); bottom: calc(40 * var(--u)); width: calc(100 * var(--u)); z-index: 2; }
+.lsc .greeta  { left: calc(528 * var(--u)); bottom: calc(10 * var(--u)); width: calc(190 * var(--u)); z-index: 3; }
+
+/* ------------------------------------------------------------------ the gallery's state: four radios, no script */
+.lsc #lsc-s1:checked ~ .screen .g1, .lsc #lsc-s2:checked ~ .screen .g2, .lsc #lsc-s3:checked ~ .screen .g3, .lsc #lsc-s4:checked ~ .screen .g4 { opacity: 1; visibility: visible; }
+.lsc #lsc-s1:checked ~ .band .s1, .lsc #lsc-s2:checked ~ .band .s2, .lsc #lsc-s3:checked ~ .band .s3, .lsc #lsc-s4:checked ~ .band .s4 { opacity: 1; visibility: visible; }
+.lsc #lsc-s1:checked ~ .band .n1, .lsc #lsc-s2:checked ~ .band .n2, .lsc #lsc-s3:checked ~ .band .n3, .lsc #lsc-s4:checked ~ .band .n4 { display: grid; }
+.lsc #lsc-s1:checked ~ .band .s1 .box, .lsc #lsc-s2:checked ~ .band .s2 .box, .lsc #lsc-s3:checked ~ .band .s3 .box, .lsc #lsc-s4:checked ~ .band .s4 .box { scale: 1; }
+.lsc #lsc-s1:checked ~ .crowd .michael .talk, .lsc #lsc-s2:checked ~ .crowd .rico .talk, .lsc #lsc-s3:checked ~ .crowd .greeta .talk, .lsc #lsc-s4:checked ~ .crowd .maggie .talk { visibility: visible; }
+.lsc #lsc-s1:checked ~ .crowd .michael .idle, .lsc #lsc-s2:checked ~ .crowd .rico .idle, .lsc #lsc-s3:checked ~ .crowd .greeta .idle, .lsc #lsc-s4:checked ~ .crowd .maggie .idle { visibility: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lsc .glass img { transition: opacity .35s ease, visibility .35s, translate .45s cubic-bezier(.2, .9, .3, 1.15); translate: 0 6%; }
+  .lsc #lsc-s1:checked ~ .screen .g1, .lsc #lsc-s2:checked ~ .screen .g2, .lsc #lsc-s3:checked ~ .screen .g3, .lsc #lsc-s4:checked ~ .screen .g4 { translate: 0 0; }
+  .lsc .say, .lsc .say .box { transition: scale .45s cubic-bezier(.3, 1.6, .5, 1), opacity .2s, visibility .45s; }
+  .lsc #lsc-s1:checked ~ .crowd .michael, .lsc #lsc-s2:checked ~ .crowd .rico, .lsc #lsc-s3:checked ~ .crowd .greeta, .lsc #lsc-s4:checked ~ .crowd .maggie { animation: lsc-hop .6s cubic-bezier(.3, 1.5, .5, 1) both; }
+  .lsc .helena-pad .leaf, .lsc .clawd-pad .leaf { animation: lsc-bob 5s ease-in-out infinite alternate; }
+  .lsc .clawd-pad .leaf { animation-delay: -2s; }
+  .lsc .fly1, .lsc .fly2 { animation: lsc-flutter 5s ease-in-out infinite alternate; } .lsc .fly2 { animation-duration: 6.5s; }
+}
+@keyframes lsc-hop { 0% { translate: 0 0; } 35% { translate: 0 calc(-14 * var(--u)); } 100% { translate: 0 0; } }
+@keyframes lsc-bob { from { rotate: -2deg; } to { rotate: 2deg; translate: 0 calc(3 * var(--u)); } }
+@keyframes lsc-flutter { from { transform: translate(0, 0) scaleX(1); } 50% { transform: translate(calc(14 * var(--u)), calc(-10 * var(--u))) scaleX(.82); } to { transform: translate(calc(-8 * var(--u)), calc(6 * var(--u))) scaleX(1); } }
+
+/* ------------------------------------------------------------------ mobile: the card's front stacked, then the screen, the bubble, the deck */
+@media (max-width: 860px) {
+  .lsc { padding: 64px 0 56px; }
+  .lsc .grid { grid-template-columns: 1fr; padding: 0 16px; gap: 54px; }
+  .lsc .info { padding-bottom: 0; }
+  .lsc .emblem { width: 82px; }
+  .lsc h2 { width: min(330px, 92%); }
+  .lsc .lede { font-size: 17.5px; }
+  .lsc .play { width: 168px; }
+  .lsc .water img, .lsc .water svg.rings:first-child { display: none; }
+  .lsc .stage > * { --u: calc(100cqw / 360); }
+  .lsc .screen { height: calc(430 * var(--u)); }
+  .lsc .crowd { height: calc(146 * var(--u)); }
+  .lsc .phone { left: calc(70 * var(--u)); width: calc(220 * var(--u)); }
+  .lsc .owl { left: calc(88 * var(--u)); top: calc(-46 * var(--u)); width: calc(54 * var(--u)); }
+  .lsc .helena-pad { left: calc(282 * var(--u)); top: calc(300 * var(--u)); width: calc(84 * var(--u)); }
+  .lsc .helena-pad .who { width: calc(62 * var(--u)); bottom: calc(20 * var(--u)); }
+  .lsc .clawd-pad { left: calc(-4 * var(--u)); top: calc(330 * var(--u)); width: calc(76 * var(--u)); }
+  .lsc .clawd-pad .who { width: calc(40 * var(--u)); bottom: calc(16 * var(--u)); }
+  .lsc .lotus1 { left: calc(14 * var(--u)); top: calc(90 * var(--u)); width: calc(30 * var(--u)); }
+  .lsc .fly1 { left: calc(306 * var(--u)); top: calc(60 * var(--u)); width: calc(38 * var(--u)); }
+  .lsc .fly2 { display: none; }
+  .lsc .band { --bw: calc(100% - 112px); margin-top: calc(-14 * var(--u)); }
+  .lsc .say .box { padding: 10px 14px 12px; }
+  .lsc .nav.prev { left: 0; } .lsc .nav.next { left: auto; right: 0; }
+  .lsc .say p { font-size: 15.5px; }
+  .lsc .s1 { --sx: 13%; } .lsc .s2 { --sx: 46%; } .lsc .s3 { --sx: 86%; } .lsc .s4 { --sx: 29%; }
+  .lsc .deck { top: calc(510 * var(--u)); left: calc(-30 * var(--u)); width: calc(420 * var(--u)); height: calc(170 * var(--u)); }
+  .lsc .tufts { top: calc(94 * var(--u)); left: calc(20 * var(--u)); right: calc(20 * var(--u)); }
+  .lsc .bench   { left: calc(148 * var(--u)); bottom: calc(10 * var(--u)); width: calc(126 * var(--u)); }
+  .lsc .michael { left: calc(-6 * var(--u)); bottom: calc(14 * var(--u)); width: calc(98 * var(--u)); }
+  .lsc .maggie  { left: calc(76 * var(--u)); bottom: calc(2 * var(--u)); width: calc(72 * var(--u)); }
+  .lsc .rico    { left: calc(138 * var(--u)); bottom: calc(22 * var(--u)); width: calc(58 * var(--u)); }
+  .lsc .mimi    { left: calc(208 * var(--u)); bottom: calc(22 * var(--u)); width: calc(52 * var(--u)); }
+  .lsc .greeta  { left: calc(262 * var(--u)); bottom: calc(4 * var(--u)); width: calc(100 * var(--u)); }
+}

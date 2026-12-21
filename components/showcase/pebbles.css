@@ -1,0 +1,172 @@
+/*
+ * Pebbles' showcase — "the scrapbook volume".
+ *
+ * Ported from explorations/showcase/pebbles/c.html. Everything is scoped under
+ * `.pbb` so nothing leaks to the rest of the site or to the other showcases;
+ * the font families and the radio ids are prefixed for the same reason.
+ *
+ * Pebbles' own faces are copied from pbbls (@fontsource-variable +
+ * apps/web/app/fonts). The body face is the host's Inclusive Sans.
+ */
+
+@font-face { font-family: "Pbb Ysabeau"; src: url(/showcase/pebbles/ysabeau-latin-wght-normal.woff2) format("woff2"); font-weight: 1 1000; font-display: swap; }
+@font-face { font-family: "Pbb Ysabeau"; src: url(/showcase/pebbles/ysabeau-latin-wght-italic.woff2) format("woff2"); font-weight: 1 1000; font-style: italic; font-display: swap; }
+@font-face { font-family: "Pbb Ysabeau SC"; src: url(/showcase/pebbles/ysabeau-sc-latin-wght-normal.woff2) format("woff2"); font-weight: 1 1000; font-display: swap; }
+@font-face { font-family: "Pbb Caveat"; src: url(/showcase/pebbles/caveat-latin-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+
+.pbb, .pbb *, .pbb *::before, .pbb *::after { box-sizing: border-box; }
+
+/* ---- The section: the Spine's paper (apps/web/app/globals.css --spine-*) ---- */
+.pbb {
+  --ground: #ECE8DF; --stock: #FBF9F4; --ink: #1F1D1A; --ink-2: #686255; --ink-3: #9C9588;
+  --rule: rgba(31,29,26,.14); --card-rule: rgba(31,29,26,.22);
+  --burgundy: #8E4955;                  /* iOS AccentColor */
+  --joy: #A35A0B; --peace: #3F7A57; --sadness: #5B6A9A;   /* sampled from the month screen */
+  --card-shadow: 0 .5px 0 rgba(40,30,15,.10), 0 1px 2px rgba(40,30,15,.07), 0 18px 30px -22px rgba(40,30,15,.55);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36  0 0 0 0 0.31  0 0 0 0 0.24  0 0 0 0.1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  /* No ground of its own: the notebook IS the wrapper, and the page breathes
+     around it. `isolate` keeps the leaves under the book (z-index -1/-2)
+     inside the section instead of behind the page. */
+  isolation: isolate;
+  color: var(--ink);
+  font-family: var(--font-inclusive-sans), system-ui, sans-serif;
+  /* what the mockup inherited from a bare browser body, stated outright: the
+     host's preflight sets a 1.5 line-height that would reflow every line the
+     section does not size itself */
+  font-size: 16px; font-weight: 400; line-height: normal; letter-spacing: normal; text-align: start;
+  padding: 8px 40px 56px;
+  overflow: hidden;
+}
+.pbb a { color: inherit; }
+.pbb .sc { font-family: "Pbb Ysabeau SC", "Pbb Ysabeau", sans-serif; text-transform: lowercase; letter-spacing: .32em; font-weight: 500; }
+
+/* the open volume: two pages, a gutter, a few leaves beneath */
+.pbb .book {
+  position: relative; max-width: 1240px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr;
+  background: var(--grain), var(--stock);
+  border-radius: 18px;
+  box-shadow: var(--card-shadow), 0 40px 60px -40px rgba(40,30,15,.5);
+}
+.pbb .book::before, .pbb .book::after { /* the leaves below, as in the month card */
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: -11px; height: 40px; z-index: -1;
+  background: #F6F3EC; border-radius: 0 0 16px 16px; box-shadow: 0 1px 2px rgba(40,30,15,.12);
+}
+.pbb .book::after { left: 26px; right: 26px; bottom: -22px; background: #F1EDE4; z-index: -2; }
+.pbb .gutter {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 70px; translate: -50% 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(80,62,40,.07) 42%, rgba(80,62,40,.16) 50%, rgba(80,62,40,.07) 58%, transparent);
+}
+.pbb .page { position: relative; padding: 64px 64px 72px; min-height: 760px; }
+
+/* ---- VERSO: the chapter opener (project info) ---- */
+.pbb .verso { display: grid; align-content: center; justify-items: center; text-align: center; padding-left: 96px; }
+.pbb .verso::before { /* the stitched margin rule */
+  content: ""; position: absolute; left: 56px; top: 0; bottom: 0; width: 1px; background: var(--rule);
+}
+.pbb .running { position: absolute; left: 18px; top: 64px; writing-mode: vertical-rl; rotate: 180deg; font-size: 12px; color: var(--ink-2); }
+.pbb .ticks { position: absolute; left: 24px; bottom: 72px; display: grid; gap: 7px; }
+.pbb .ticks i { display: block; width: 4px; height: 18px; border-radius: 2px; background: #D9D3C6; }
+.pbb .ticks i:first-child { background: var(--ink); }
+.pbb .verso__icon { width: 54px; height: 54px; border-radius: 14px; margin-bottom: 34px; box-shadow: 0 10px 20px -12px rgba(40,30,15,.55); }
+.pbb .part { font-size: 13px; color: var(--ink); }
+.pbb .verso h2 { margin: 18px 0 6px; font-family: "Pbb Ysabeau", serif; font-style: italic; font-weight: 400; font-size: clamp(72px, 8vw, 116px); line-height: .9; }
+.pbb .since { font-family: "Pbb Ysabeau", serif; font-size: 22px; letter-spacing: .06em; color: var(--ink-2); }
+.pbb .since b { font-weight: 400; color: var(--ink); }
+.pbb .marks { display: flex; gap: 10px; margin: 22px 0 26px; }
+.pbb .marks img { width: 22px; height: 22px; opacity: .78; }
+.pbb .lede { margin: 0; max-width: 22ch; font-family: "Pbb Ysabeau", serif; font-style: italic; font-size: 30px; line-height: 1.22; }
+.pbb .colophon { margin: 20px 0 0; font-family: "Pbb Ysabeau", serif; font-style: italic; font-size: 19px; color: var(--ink-2); }
+.pbb .colophon em:nth-of-type(1) { color: var(--joy); } .pbb .colophon em:nth-of-type(2) { color: var(--peace); } .pbb .colophon em:nth-of-type(3) { color: var(--sadness); }
+.pbb .verso__actions { margin-top: 40px; display: grid; justify-items: center; gap: 16px; }
+.pbb .btn {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+  padding: 14px 26px 14px 20px; border-radius: 999px;
+  background: var(--burgundy); color: #FBF6F2 !important; font-size: 16px; font-weight: 500;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 10px 22px -10px rgba(142,73,85,.8);
+}
+.pbb .btn svg { width: 22px; height: 22px; }
+.pbb .more { font-size: 12px; color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--card-rule); padding-bottom: 3px; }
+.pbb .more:hover { color: var(--burgundy); border-color: var(--burgundy); }
+.pbb .folio { position: absolute; bottom: 30px; left: 0; right: 0; text-align: center; font-family: "Pbb Ysabeau", serif; font-size: 14px; color: var(--ink-3); }
+
+/* ---- RECTO, scrapbook: things taped and tucked onto the page ---- */
+.pbb .recto { container-type: inline-size; padding: 54px 28px 80px; display: block; }
+
+.pbb .scrap { position: relative; }
+.pbb .scrap > input[type=radio] { position: absolute; top: 0; left: 50%; opacity: 0; margin: 0; pointer-events: none; }
+.pbb .board { position: relative; margin-top: 6px; display: grid; justify-items: center; }
+
+/* the phone, laid on the page */
+.pbb .mount { position: relative; rotate: -2.2deg; }
+.pbb .phone {
+  position: relative; width: 262px; aspect-ratio: 923 / 2000; padding: 7px; border-radius: 40px;
+  background: linear-gradient(150deg, #E9E1D2, #CFC3AE 60%, #E3D9C8);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), inset 0 -2px 0 rgba(70,48,22,.15), var(--card-shadow), 0 26px 34px -24px rgba(52,40,26,.6);
+}
+.pbb .phone__screen { height: 100%; border-radius: 34px; overflow: hidden; position: relative; background: var(--stock); }
+.pbb .phone__screen::after { content: ""; position: absolute; top: 2.2%; left: 50%; translate: -50% 0; width: 30%; height: 3.6%; border-radius: 99px; background: #0b0a09; z-index: 2; }
+.pbb .shot { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .45s ease; }
+.pbb .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* washi tape */
+.pbb .tape {
+  position: absolute; width: 92px; height: 26px; z-index: 4;
+  background: repeating-linear-gradient(90deg, rgba(142,73,85,.16) 0 6px, rgba(142,73,85,.08) 6px 12px), rgba(238,228,206,.78);
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 100% 4%, 96% 50%, 100% 96%, 92% 100%, 88% 90%, 84% 100%, 0 94%, 4% 50%);
+  box-shadow: 0 1px 1px rgba(40,30,15,.12);
+}
+
+/* the instant photo = the caption */
+/* the note sits on the foot of the phone, a stone either side of it to turn the screen */
+.pbb .noter { --nw: 250px; position: relative; z-index: 2; width: 100%; margin-top: 30px; display: grid; justify-items: center; }
+.pbb .polaroid {
+  grid-area: 1 / 1; position: relative; rotate: 2.5deg;
+  width: var(--nw); padding: 6px 16px 16px;
+  background: var(--grain), #F6F3EC; border-radius: 2px;
+  box-shadow: 0 .5px 0 rgba(40,30,15,.1), 0 1px 2px rgba(40,30,15,.08), -4px 16px 22px -14px rgba(40,30,15,.55);
+}
+.pbb .stones { grid-area: 1 / 1; position: relative; width: 100%; align-self: stretch; }
+/* the stones are drawn like the three pebbles under the title: an ink outline on the page, nothing glossy */
+.pbb .stone { position: absolute; top: 50%; translate: 0 -50%; display: none; width: 44px; cursor: pointer; transition: translate .3s cubic-bezier(.3,1.4,.5,1); }
+.pbb .stone svg { display: block; width: 100%; overflow: visible; }
+.pbb .stone .s { fill: var(--stock); stroke: var(--ink-2); stroke-width: 7; transition: fill .2s, stroke .2s; }
+.pbb .stone .c { fill: none; stroke: var(--ink); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; transition: stroke .2s; }
+.pbb .stone.prev { left: calc(50% - var(--nw) / 2 - 66px); }
+.pbb .stone.next { left: calc(50% + var(--nw) / 2 + 22px); } .pbb .stone.next .s { transform: rotate(180deg); transform-origin: 126px 126px; }
+.pbb .stone.prev:hover { translate: -3px -50%; } .pbb .stone.next:hover { translate: 3px -50%; }
+.pbb .stone:hover .s { fill: var(--ink); stroke: var(--ink); } .pbb .stone:hover .c { stroke: var(--stock); }
+.pbb .polaroid .tape { top: -12px; left: 50%; translate: -50% 0; rotate: -4deg; }
+.pbb .caps { display: grid; }
+.pbb .cap { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .35s ease .1s; }
+.pbb .cap h3 { margin: 14px 0 0; font-family: "Pbb Caveat", cursive; font-weight: 600; font-size: 30px; line-height: 1; }
+.pbb .cap p { margin: 6px 0 0; font-family: "Pbb Ysabeau", serif; font-style: italic; font-size: 15px; line-height: 1.32; color: var(--ink-2); }
+
+/* the radio state machine — the radios are `.scrap`'s first children, siblings of `.board` */
+.pbb #pbb-s1:checked ~ * .shot-1, .pbb #pbb-s2:checked ~ * .shot-2, .pbb #pbb-s3:checked ~ * .shot-3 { opacity: 1; }
+.pbb #pbb-s1:checked ~ * .st-1, .pbb #pbb-s2:checked ~ * .st-2, .pbb #pbb-s3:checked ~ * .st-3 { display: block; }
+.pbb #pbb-s1:checked ~ * .cap-1, .pbb #pbb-s2:checked ~ * .cap-2, .pbb #pbb-s3:checked ~ * .cap-3 { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .pbb .shot, .pbb .cap, .pbb .stone { transition: none; } }
+
+@container (max-width: 400px) {
+  .pbb .phone { width: 216px; border-radius: 34px; }
+  .pbb .phone__screen { border-radius: 28px; }
+  .pbb .noter { --nw: min(210px, 100% - 132px); }
+}
+
+/* ---------- MOBILE: the volume closes to one page at a time ---------- */
+@media (max-width: 900px) {
+  .pbb { padding: 8px 14px 44px; }
+  .pbb .book { grid-template-columns: 1fr; border-radius: 16px; }
+  .pbb .gutter { display: none; }
+  .pbb .page { min-height: 0; padding: 48px 24px 64px; }
+  .pbb .verso { padding-left: 52px; }
+  .pbb .verso::before { left: 36px; }
+  .pbb .running { left: 9px; top: 48px; font-size: 10px; }
+  .pbb .ticks { left: 14px; bottom: 64px; }
+  .pbb .verso__icon { width: 44px; height: 44px; margin-bottom: 22px; }
+  .pbb .verso h2 { font-size: 72px; }
+  .pbb .lede { font-size: 24px; }
+  .pbb .colophon { font-size: 16px; }
+  .pbb .verso__actions { margin-top: 30px; }
+  .pbb .recto { border-top: 1px dashed var(--card-rule); padding: 36px 18px 88px; }
+}
