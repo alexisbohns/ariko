@@ -42,7 +42,7 @@
 
 /* the open volume: two pages, a gutter, a few leaves beneath */
 .pbb .book {
-  position: relative; max-width: 1240px; margin: 0 auto;
+  position: relative; max-width: var(--showcase-w); margin: 0 auto;
   display: grid; grid-template-columns: 1fr 1fr;
   background: var(--grain), var(--stock);
   border-radius: 18px;

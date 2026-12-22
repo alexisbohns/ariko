@@ -40,7 +40,7 @@ test("Alexis does not depend on the clearing", () => {
     assert.doesNotMatch(read(`components/alexis/${file}`), /clearing/, file);
 });
 
-test("clearing.css styles nothing outside .sc, and its keyframes are its own", () => {
+test("clearing.css styles nothing outside .clearing, and its keyframes are its own", () => {
   const names = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]);
   assert.ok(names.length > 0);
   for (const name of names) assert.match(name, /^sc-/);
@@ -49,7 +49,7 @@ test("clearing.css styles nothing outside .sc, and its keyframes are its own", (
     .replace(/@(media|container)[^{]*\{/g, "");
   for (const [, prelude] of rules.matchAll(/([^{}]+)\{[^{}]*\}/g))
     for (const selector of prelude.split(",").map((s) => s.trim()))
-      assert.match(selector, /^\.sc($|[ .[])/, `"${selector}" is not scoped under .sc`);
+      assert.match(selector, /^\.clearing($|[ .[])/, `"${selector}" is not scoped under .clearing`);
 });
 
 test("every picture is in public/", () => {

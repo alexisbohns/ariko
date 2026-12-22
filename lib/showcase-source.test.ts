@@ -26,6 +26,12 @@ const SHOWCASES = [
   { name: "arkaik", root: ".arkc" },
 ];
 
+/** Every component on the home page whose stylesheet hangs off one root class. */
+const SECTIONS = [
+  { file: "components/clearing/clearing.tsx", root: ".clearing" },
+  ...SHOWCASES.map(({ name, root }) => ({ file: `components/showcase/${name}.tsx`, root })),
+];
+
 const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 
 test("the enhancement island renders nothing at all", async () => {
@@ -62,6 +68,30 @@ function topLevelSelectors(css: string): string[] {
   walk(0, source.length);
   return out;
 }
+
+test("no section wears another section's root class", () => {
+  // Scoping under a root protects nobody from the root's own name. The clearing's
+  // was once `.sc`, which Pebbles had for its small caps: three of its captions
+  // became sky-blue boxes one screen high, on the page that loads both.
+  for (const { file } of SECTIONS) {
+    const worn = [...read(file).matchAll(/className=(?:"([^"]*)"|\{([^}]*)\})/g)]
+      .flatMap(([, plain, computed]) => (plain ?? computed).split(/[^\w-]+/));
+    for (const other of SECTIONS.filter((section) => section.file !== file))
+      assert.ok(!worn.includes(other.root.slice(1)), `${file} wears ${other.root}, the root of ${other.file}`);
+  }
+  for (const { file, root } of SECTIONS)
+    assert.match(read(file), new RegExp(`className="${root.slice(1)}"`), `${file} no longer opens on ${root}`);
+});
+
+test("the showcases share one width, and it leaves the project rail its room", () => {
+  const globals = read("app/globals.css");
+  assert.match(globals, /main\[data-project-rail\]\s*{\s*--showcase-w:/);
+  // The rail is drawn from Tailwind's `xl` (80rem) up: the reserve starts there too.
+  assert.match(read("app/(public)/_components/project-rail.tsx"), /hidden xl:block/);
+  assert.match(globals, /@media \(min-width: 80rem\) {\s*main\[data-project-rail\] {\s*--showcase-w: min\(1240px, 100vw - /);
+  for (const { name } of SHOWCASES)
+    assert.match(read(`components/showcase/${name}.css`), /max-width: var\(--showcase-w\)/, name);
+});
 
 for (const { name, root } of SHOWCASES) {
   const css = read(`components/showcase/${name}.css`);

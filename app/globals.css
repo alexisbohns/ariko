@@ -321,3 +321,18 @@ body {
     scroll-behavior: smooth;
   }
 }
+
+/*
+ * How wide a showcase may be (components/showcase/). One number for all of
+ * them, set by the page that draws the project rail: below `xl` there is no
+ * rail and nothing to avoid; from `xl` up, 5.5rem stay clear on each side — the
+ * rail's 66px and a breath — until the 1240px cap leaves more than that.
+ */
+main[data-project-rail] {
+  --showcase-w: 1240px;
+}
+@media (min-width: 80rem) {
+  main[data-project-rail] {
+    --showcase-w: min(1240px, 100vw - 11rem);
+  }
+}

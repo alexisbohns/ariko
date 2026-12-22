@@ -47,7 +47,7 @@ const vars = (values: Record<`--${string}`, string>) => values as CSSProperties;
  */
 export function Clearing({ lang }: { lang: Lang }) {
   return (
-    <header className="sc" {...{ [HOST_ATTR]: "" }}>
+    <header className="clearing" {...{ [HOST_ATTR]: "" }}>
       <h1 className="sr-only">Ariko</h1>
       <div className="sc-track" {...{ [TRACK_ATTR]: "" }}>
         <div className="sc-stage" {...{ [STAGE_ATTR]: "" }}>

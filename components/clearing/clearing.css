@@ -1,16 +1,18 @@
 /*
  * The clearing (components/clearing/clearing.tsx). Plain global CSS, so every
- * rule is scoped under `.sc`; lib/clearing-source.test.ts checks it.
+ * rule is scoped under `.clearing`; lib/clearing-source.test.ts checks it. The
+ * root's own name must be nobody else's: it was `.sc` once, and so were
+ * Pebbles' small caps, which turned into sky one screen high.
  *
  * The frame is a size container and the stage's width is the one length here:
  * its height follows from the ratio and everything on it is in percent.
  */
-.sc{position:relative;isolation:isolate;overflow:hidden;width:100%;height:100vh;height:100svh;min-height:320px;background:#c4e3ea;container:clearing / size}
+.clearing{position:relative;isolation:isolate;overflow:hidden;width:100%;height:100vh;height:100svh;min-height:320px;background:#c4e3ea;container:clearing / size}
 /* `clip`, not `hidden`: a hidden box can still be scrolled by script, and the bleed would give it somewhere to go. */
-.sc .sc-track{position:absolute;inset:0;overflow:hidden;overflow:clip}
+.clearing .sc-track{position:absolute;inset:0;overflow:hidden;overflow:clip}
 
 /* Landscape: the whole stage fits, or as much larger as its bleed needs to reach the edges, and never larger than covers. */
-.sc .sc-stage{
+.clearing .sc-stage{
   --w:min(max(min(100cqw,100cqh * 16 / 9),100cqw * 1600 / 2440,100cqh * 1600 / 1420),max(100cqw,100cqh * 16 / 9));
   position:absolute;width:var(--w);aspect-ratio:16/9;left:calc((100cqw - var(--w)) / 2);top:calc((100cqh - var(--w) * 9 / 16) / 2)
 }
@@ -22,58 +24,58 @@
  * vertical swipe belongs to the page.
  */
 @container clearing (max-aspect-ratio: 23/20){
-  .sc .sc-track{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:none;scrollbar-width:none}
-  .sc .sc-track::-webkit-scrollbar{display:none}
-  .sc .sc-stage{--w:calc(100cqh * 16 / 9);position:relative;left:0;top:0;overflow:hidden;overflow:clip}
+  .clearing .sc-track{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:none;scrollbar-width:none}
+  .clearing .sc-track::-webkit-scrollbar{display:none}
+  .clearing .sc-stage{--w:calc(100cqh * 16 / 9);position:relative;left:0;top:0;overflow:hidden;overflow:clip}
 }
 
-.sc .sc-stage>*{position:absolute;margin:0;padding:0}
-.sc img,.sc .sc-fx{display:block;max-width:none;pointer-events:none;user-select:none;-webkit-user-select:none}
-.sc .sc-fx{left:0;top:0;width:100%;height:100%}
+.clearing .sc-stage>*{position:absolute;margin:0;padding:0}
+.clearing img,.clearing .sc-fx{display:block;max-width:none;pointer-events:none;user-select:none;-webkit-user-select:none}
+.clearing .sc-fx{left:0;top:0;width:100%;height:100%}
 
 /* the seven */
-.sc .sc-actor{pointer-events:none}
-.sc .sc-actor>*{position:absolute;inset:0;width:100%;height:100%}
-.sc .sc-actor[data-alive]>img{visibility:hidden}
-.sc .sc-actor button{margin:0;padding:0;border:0;border-radius:24px;background:none;cursor:pointer;pointer-events:none;outline-offset:-4px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.sc .sc-actor button::after{content:"";position:absolute;inset:6% 18% 0;pointer-events:auto}
-.sc .sc-actor button:focus-visible{outline:4px solid #f7b733}
-.sc .sc-actor canvas{display:block;width:100%;height:100%;pointer-events:none}
+.clearing .sc-actor{pointer-events:none}
+.clearing .sc-actor>*{position:absolute;inset:0;width:100%;height:100%}
+.clearing .sc-actor[data-alive]>img{visibility:hidden}
+.clearing .sc-actor button{margin:0;padding:0;border:0;border-radius:24px;background:none;cursor:pointer;pointer-events:none;outline-offset:-4px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.clearing .sc-actor button::after{content:"";position:absolute;inset:6% 18% 0;pointer-events:auto}
+.clearing .sc-actor button:focus-visible{outline:4px solid #f7b733}
+.clearing .sc-actor canvas{display:block;width:100%;height:100%;pointer-events:none}
 
 /* the sky by day */
-.sc .sc-cloud{animation:sc-drift var(--t) ease-in-out infinite alternate;transition:opacity 1s}
-.sc .sc-sun,.sc .sc-corona,.sc .sc-bead{pointer-events:none}
-.sc .sc-sun img,.sc .sc-corona img,.sc .sc-bead img{position:absolute;inset:0;width:100%;height:100%}
-.sc .sc-sun .sc-disc{inset:25%;width:50%;height:50%}
-.sc .sc-sun .sc-halo,.sc .sc-sun .sc-flames,.sc .sc-sun .sc-spears{transition:opacity .6s .45s}
-.sc .sc-halo{animation:sc-breathe 7s ease-in-out infinite alternate}
-.sc .sc-flames{animation:sc-turn 170s linear infinite}
-.sc .sc-spears{animation:sc-turn 120s linear infinite reverse}
-.sc .sc-dot{animation:sc-float 6s ease-in-out infinite alternate;transition:translate 1.4s cubic-bezier(.45,0,.2,1),filter .9s .5s,opacity .25s}
+.clearing .sc-cloud{animation:sc-drift var(--t) ease-in-out infinite alternate;transition:opacity 1s}
+.clearing .sc-sun,.clearing .sc-corona,.clearing .sc-bead{pointer-events:none}
+.clearing .sc-sun img,.clearing .sc-corona img,.clearing .sc-bead img{position:absolute;inset:0;width:100%;height:100%}
+.clearing .sc-sun .sc-disc{inset:25%;width:50%;height:50%}
+.clearing .sc-sun .sc-halo,.clearing .sc-sun .sc-flames,.clearing .sc-sun .sc-spears{transition:opacity .6s .45s}
+.clearing .sc-halo{animation:sc-breathe 7s ease-in-out infinite alternate}
+.clearing .sc-flames{animation:sc-turn 170s linear infinite}
+.clearing .sc-spears{animation:sc-turn 120s linear infinite reverse}
+.clearing .sc-dot{animation:sc-float 6s ease-in-out infinite alternate;transition:translate 1.4s cubic-bezier(.45,0,.2,1),filter .9s .5s,opacity .25s}
 
 /* and in the eclipse: the dot goes to the sun, darkens, and melts into the moon */
-.sc .sc-night{background:linear-gradient(#0d143b,#18245c 20%,#33408a 32%,#7a659e 41%,#d98f86 48%,#f7bd82 54%);opacity:0;transition:opacity 1.3s ease;pointer-events:none}
-.sc .sc-night svg{display:block;width:100%;height:100%}
-.sc .sc-veil{background:radial-gradient(circle at var(--ax) var(--ay),#fff0cf 0 6%,#b9b3e6 6.2% 13%,#8790d8 13.2% 24%,#6773c2 24.2%);mix-blend-mode:multiply;opacity:0;visibility:hidden;transition:opacity 1.3s ease,visibility 0s 1.3s;pointer-events:none}
-.sc .sc-corona{transform:scale(.8);opacity:0;visibility:hidden;transition:opacity .35s,transform .6s,visibility 0s .6s}
-.sc .sc-bead{opacity:0}
-.sc.eclipsed .sc-night{opacity:1}
-.sc.eclipsed .sc-veil{opacity:1;visibility:visible;transition:opacity 1.3s ease,visibility 0s}
-.sc.eclipsed .sc-cloud{opacity:0}
-.sc.eclipsed .sc-sun .sc-halo,.sc.eclipsed .sc-sun .sc-flames,.sc.eclipsed .sc-sun .sc-spears{opacity:0;transition-delay:.85s}
-.sc.eclipsed .sc-corona{z-index:66!important;opacity:1;visibility:visible;transform:none;transition:opacity .7s 1.2s,transform 1.6s cubic-bezier(.15,.7,.2,1) 1.2s,visibility 0s}
-.sc.eclipsed .sc-veils{animation:sc-veils 9s ease-in-out infinite alternate}
-.sc.eclipsed .sc-filaments{animation:sc-filaments 6.5s ease-in-out infinite alternate}
-.sc.eclipsed .sc-dot{z-index:65!important;opacity:0;translate:var(--mx) var(--my);filter:brightness(.34) saturate(1.3);transition:translate 1.4s cubic-bezier(.45,0,.2,1),filter .7s .4s,opacity .35s 1.35s}
+.clearing .sc-night{background:linear-gradient(#0d143b,#18245c 20%,#33408a 32%,#7a659e 41%,#d98f86 48%,#f7bd82 54%);opacity:0;transition:opacity 1.3s ease;pointer-events:none}
+.clearing .sc-night svg{display:block;width:100%;height:100%}
+.clearing .sc-veil{background:radial-gradient(circle at var(--ax) var(--ay),#fff0cf 0 6%,#b9b3e6 6.2% 13%,#8790d8 13.2% 24%,#6773c2 24.2%);mix-blend-mode:multiply;opacity:0;visibility:hidden;transition:opacity 1.3s ease,visibility 0s 1.3s;pointer-events:none}
+.clearing .sc-corona{transform:scale(.8);opacity:0;visibility:hidden;transition:opacity .35s,transform .6s,visibility 0s .6s}
+.clearing .sc-bead{opacity:0}
+.clearing.eclipsed .sc-night{opacity:1}
+.clearing.eclipsed .sc-veil{opacity:1;visibility:visible;transition:opacity 1.3s ease,visibility 0s}
+.clearing.eclipsed .sc-cloud{opacity:0}
+.clearing.eclipsed .sc-sun .sc-halo,.clearing.eclipsed .sc-sun .sc-flames,.clearing.eclipsed .sc-sun .sc-spears{opacity:0;transition-delay:.85s}
+.clearing.eclipsed .sc-corona{z-index:66!important;opacity:1;visibility:visible;transform:none;transition:opacity .7s 1.2s,transform 1.6s cubic-bezier(.15,.7,.2,1) 1.2s,visibility 0s}
+.clearing.eclipsed .sc-veils{animation:sc-veils 9s ease-in-out infinite alternate}
+.clearing.eclipsed .sc-filaments{animation:sc-filaments 6.5s ease-in-out infinite alternate}
+.clearing.eclipsed .sc-dot{z-index:65!important;opacity:0;translate:var(--mx) var(--my);filter:brightness(.34) saturate(1.3);transition:translate 1.4s cubic-bezier(.45,0,.2,1),filter .7s .4s,opacity .35s 1.35s}
 
 /* the butterflies */
-.sc .sc-butterfly{pointer-events:none}
-.sc .sc-butterfly>div,.sc .sc-butterfly img{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 54.5%}
-.sc .sc-far{rotate:9deg;animation:sc-far 3.4s ease-in-out var(--d) infinite alternate}
-.sc .sc-near{animation:sc-near 3.4s ease-in-out var(--d) infinite alternate}
-.sc .above .sc-far,.sc .above .sc-near{rotate:none;animation-name:sc-above}
-.sc .flying .sc-far,.sc .flying .sc-near{animation:sc-flap .11s linear infinite alternate}
-.sc .above.flying .sc-far,.sc .above.flying .sc-near{animation-name:sc-flap-above}
+.clearing .sc-butterfly{pointer-events:none}
+.clearing .sc-butterfly>div,.clearing .sc-butterfly img{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 54.5%}
+.clearing .sc-far{rotate:9deg;animation:sc-far 3.4s ease-in-out var(--d) infinite alternate}
+.clearing .sc-near{animation:sc-near 3.4s ease-in-out var(--d) infinite alternate}
+.clearing .above .sc-far,.clearing .above .sc-near{rotate:none;animation-name:sc-above}
+.clearing .flying .sc-far,.clearing .flying .sc-near{animation:sc-flap .11s linear infinite alternate}
+.clearing .above.flying .sc-far,.clearing .above.flying .sc-near{animation-name:sc-flap-above}
 
 @keyframes sc-drift{to{transform:translateX(34%)}}
 @keyframes sc-float{to{transform:translateY(-5%)}}
@@ -88,9 +90,9 @@
 @keyframes sc-flap-above{from{transform:none}to{transform:scaleX(.25)}}
 
 /* scrolled past: nothing moves */
-.sc[data-asleep] *{animation-play-state:paused!important}
+.clearing[data-asleep] *{animation-play-state:paused!important}
 
 @media (prefers-reduced-motion:reduce){
-  .sc img{animation:none!important}
-  .sc .sc-night,.sc .sc-veil,.sc .sc-corona,.sc .sc-dot,.sc .sc-sun img,.sc .sc-cloud{transition-duration:.01s!important;transition-delay:0s!important}
+  .clearing img{animation:none!important}
+  .clearing .sc-night,.clearing .sc-veil,.clearing .sc-corona,.clearing .sc-dot,.clearing .sc-sun img,.clearing .sc-cloud{transition-duration:.01s!important;transition-delay:0s!important}
 }
