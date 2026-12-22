@@ -135,6 +135,11 @@ const SERVER_SAFE = [
   "components/showcase/arkaik.tsx",
   // The home page's contents rail — plain anchors in the shared Chrome.
   "app/(public)/_components/project-rail.tsx",
+  // The clearing at the top of the home page: the whole scene at rest, still
+  // Alexis included. What brings it to life is one island that renders nothing
+  // (components/clearing/clearing-live.tsx, lib/clearing-source.test.ts).
+  "components/clearing/clearing.tsx",
+  "components/clearing/data.ts",
 ];
 
 for (const path of SERVER_SAFE) {

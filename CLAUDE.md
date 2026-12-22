@@ -97,8 +97,8 @@ editor's node views draw their previews from those same files, so one slip
 there costs the public zone a boundary and leaves the preview and the page
 drawn alike, wrongly. They add no island.
 
-Today the public zone has FOUR islands (the fourth, the showcases' gesture
-island, draws nothing — see the showcase bullet below). `components/toc-rail.tsx` (1.2 kB) is
+Today the public zone has FIVE islands (two of them draw nothing: the
+showcases' gesture island and the clearing's — see their bullets below). `components/toc-rail.tsx` (1.2 kB) is
 the mild one — `lib/toc-mount.test.ts` pins that it renders nothing until it
 mounts, so script-off the page is byte-for-byte what it was.
 
@@ -474,8 +474,30 @@ while quietly becoming false.
   anchor, `data-showcase-swipe="<radio name>"` turns a swipe into the next
   radio). The rail (`app/(public)/_components/project-rail.tsx`) is the shared
   `Chrome` at the `left` magnet holding plain `#slug` anchors, drawn from `xl`
-  up; its smooth scroll is CSS in `app/globals.css`, scoped by
+  up, inside the box that holds the projects so that it arrives with the first
+  one and never floats over the clearing; its smooth scroll is CSS in `app/globals.css`, scoped by
   `main[data-project-rail]` so no prose page's in-document links change.
+- **The clearing is complete before its script, and Alexis is a guest in it.**
+  The home page opens on the mark standing in a glade
+  ([`specs/2026-12-22-clearing-design.md`](docs/superpowers/specs/2026-12-22-clearing-design.md)):
+  `components/clearing/clearing.tsx` is server-safe and draws everything at
+  rest, a still of each of the seven Alexis included;
+  `clearing-live.tsx` renders `null`, waits for idle and `import()`s the engine
+  (`scene.ts`, `components/alexis/`), which puts a living canvas over each still
+  and hides it only then. A static import there puts the rig in every visitor's
+  first load; a control rendered by the island is missing script-off. Placement
+  is `components/clearing/data.ts`, read by both halves, and a place's `box`
+  must equal its role's `boite` or the still and the actor jump at the swap.
+  Framing is CSS only: a landscape window fits the 1600 × 900 stage and the
+  pictures' bleed fills the rest; a portrait one keeps **the same landscape
+  stage** at the full `100svh` and scrolls it sideways, opened on its middle by
+  `CENTRE_SCRIPT`, which reads its previous sibling — so nothing may stand
+  between the two. There is no portrait staging, on purpose. The track scrolls
+  on x only, so a vertical swipe stays the page's. An actor's label says what
+  he does and never names a project: a plant may be private.
+  `components/alexis/` is not the clearing's: he is meant to turn up elsewhere,
+  so nothing in it may import from `components/clearing/`.
+  `lib/clearing-source.test.ts` pins all of it.
 - **`lib/palette.ts` is server-only; `lib/palette-items.ts` is the client
   half.** `lib/palette.ts` imports `lib/data.ts`, which opens with `node:fs`.
   Importing the wrong one from the palette component does not merely bloat the

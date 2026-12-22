@@ -7,10 +7,10 @@ import { beanCoverFor, podCoverFrom, type BeanCover } from "@/lib/bean-cover";
 import { roleLine } from "@/lib/plant-role";
 import { splitPlantsByStatus } from "@/lib/plant-status";
 import { cloudinaryThumb } from "@/lib/image-url";
-import { ArikoLogo } from "@/components/brand/ariko-logo";
 import { ProfanePreload } from "@/components/brand/profane-preload";
 import { BeanCover as BeanCoverArt } from "@/components/bean-cover";
 import { BeanCard } from "@/components/bean-card";
+import { Clearing } from "@/components/clearing/clearing";
 import { ShowcaseEnhance } from "@/components/showcase/enhance";
 import { showcaseFor } from "@/components/showcase/registry";
 import { ProjectRail } from "@/app/(public)/_components/project-rail";
@@ -197,24 +197,23 @@ export default async function DirectoryPage() {
   return (
     <main className="pb-20" data-project-rail>
       <ProfanePreload />
-      {/* The contents, as a rail: one mark per plant below, in page order. */}
-      <ProjectRail
-        label={lang === "fr" ? "Projets" : "Projects"}
-        items={[...active, ...inactive].map((plant) => ({
-          slug: plant.slug,
-          name: resolveText(plant.name, lang),
-          logo: plant.logo ? cloudinaryThumb(plant.logo.url, { width: 96, height: 96 }) : undefined,
-        }))}
-      />
       {/* Renders nothing: two gestures for the showcase galleries, which work
           without it (components/showcase/enhance.tsx). */}
       <ShowcaseEnhance />
-      {/* No nav bar here: the landing wears the mark, centred, with room to breathe. */}
-      <header className={`${GUTTER} flex justify-center py-16`}>
-        <ArikoLogo title="Ariko" className="mark-in h-12 w-auto text-foreground sm:h-14" />
-      </header>
+      {/* No nav bar here: the landing opens on the mark itself, one screen of
+          it, standing in a clearing (components/clearing/clearing.tsx). */}
+      <Clearing lang={lang} />
 
-      <div className="flex flex-col gap-14">
+      <div className="relative flex flex-col gap-14 pt-14">
+        {/* The contents, as a rail: one mark per plant below, in page order. */}
+        <ProjectRail
+          label={lang === "fr" ? "Projets" : "Projects"}
+          items={[...active, ...inactive].map((plant) => ({
+            slug: plant.slug,
+            name: resolveText(plant.name, lang),
+            logo: plant.logo ? cloudinaryThumb(plant.logo.url, { width: 96, height: 96 }) : undefined,
+          }))}
+        />
         {active.map((plant, i) => plantSection(plant, i))}
 
         {/* Rendered only when there is something under it — an all-active
