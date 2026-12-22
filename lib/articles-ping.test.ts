@@ -23,7 +23,7 @@ before(async () => {
   if (!hasDb) return;
   await cleanup();
   const db = await getDb();
-  await db.collection("plants").insertOne({ slug: `${P}plant`, name: "Plant", description: "" });
+  await db.collection("plants").insertOne({ slug: `${P}plant`, name: "Plant", description: "", content: { fr: "Texte" } });
   await db.collection("pods").insertMany([
     { slug: `${P}pod`, name: { en: "Pod", fr: "Pode" }, description: "", parents: [`plant:${P}plant`], visibility: "private" },
     { slug: `${P}pod2`, name: "Pod 2", description: "", parents: [`plant:${P}plant`] },
@@ -54,6 +54,7 @@ test("ping returns the plant, every pod of it and every bean under them", { skip
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), {
     plant: `${P}plant`,
+    narrative: { visibility: "public", description: "", content: { fr: "Texte" } },
     pods: [
       { slug: `${P}pod`, name: "Pod", visibility: "private" },
       { slug: `${P}pod2`, name: "Pod 2", visibility: "public" },

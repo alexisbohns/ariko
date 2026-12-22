@@ -126,7 +126,7 @@ The admin UI builds on these endpoints. Connectors post to `/api/inbox` with a b
 ### Writing for Ariko from another repo (per-repo tokens)
 
 `POST /api/articles` is the long-form write door, and it takes only a **per-repo token** (`ariko_<plant>_…`), so a sibling repo's agent —
-local or in a Claude Code cloud session — posts essays and pod/bean narratives, with images, as
+local or in a Claude Code cloud session — posts essays and plant/pod/bean narratives, with images, as
 **drafts**, with nothing committed to the sibling. A repo is a plant: the token is scoped to one
 plant — every pod of it, and the beans under them — and minted here:
 
@@ -145,11 +145,11 @@ claude.ai → Settings → Capabilities → Skills (cloud sessions load account 
 The shared `ARTICLES_TOKEN` and its `{ container, narrative, articles }` shape are retired (2026-11-15):
 `401` is the answer to any other bearer.
 
-* `GET /api/articles/ping` returns `{ plant, pods, beans }` — the token's scope.
+* `GET /api/articles/ping` returns `{ plant, narrative, pods, beans }` — the token's scope, and the plant's own narrative as stored.
 * `POST /api/articles/assets` takes one raster image (`multipart/form-data`, field `file`, 4 MB) —
   or one SVG (1 MB, checked against an allowlist), which an article may use only as a `:::figure`'s
   image — and returns `{ url, width, height }`. It has **no rate limit**; revoke a leaked token at once.
-* `POST /api/articles` takes `{ essays?, narratives? }` and returns `{ ok, essays, narratives, admin }`.
+* `POST /api/articles` takes `{ essays?, narratives?, plant? }` and returns `{ ok, essays, narratives, admin }`. `plant: { content, description? }` is the plant's own narrative, and the one write that goes live at once when the plant is public.
   Only **private** pods and beans are writable; halves (`en` / `fr`) are merged, never replaced;
   every image must be a URL from the assets door. A `409` is `{ error: "refused", refused, written }`.
   An article can stage its images, asides and quotes with five `:::` blocks; the grammar and its

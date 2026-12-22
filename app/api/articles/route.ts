@@ -8,10 +8,12 @@ import { revalidateGarden } from "../../../lib/garden-cache";
 
 export const dynamic = "force-dynamic";
 
-// Guarded long-form write door: drafts only, all-or-nothing, never publishes.
+// Guarded long-form write door: all-or-nothing, never changes a visibility.
+// Drafts and private entities only, except `plant` — the plant's own narrative,
+// which is written as is even when the plant is public (lib/articles-v2-store.ts).
 //
 // One door, one credential: a per-repo token (`ariko_<plant>_…`,
-// lib/repo-token-store.ts) posting the { essays, narratives } shape, scoped to
+// lib/repo-token-store.ts) posting the { essays, narratives, plant } shape, scoped to
 // its plant (spec 2026-11-14). There is no second token. The shared
 // ARTICLES_TOKEN and its `{ container, narrative, articles }` shape were
 // retired on 2026-11-15 — they ran none of the plant-scope, image-host or
@@ -40,7 +42,7 @@ export async function POST(request: Request): Promise<Response> {
 async function v2(plant: string, body: unknown): Promise<Response> {
   if (!isV2Shape(body))
     return Response.json(
-      { error: "post { essays, narratives } — see the ariko-article skill" },
+      { error: "post { essays, narratives, plant } — see the ariko-article skill" },
       { status: 400 },
     );
   const cloud = cloudinaryCloudName(process.env.CLOUDINARY_URL);

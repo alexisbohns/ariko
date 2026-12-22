@@ -850,7 +850,7 @@ stores hashes — so a failed write prints the cards instead of dropping them.
 Three doors, all token-gated: `GET /api/articles/ping` (scope), `POST
 /api/articles/assets` (one raster image — or, for a `:::figure`, one SVG —
 uploaded server-side), `POST
-/api/articles` (`{ essays, narratives }`). `authorizeRepo` and the token
+/api/articles` (`{ essays, narratives, plant }`). `authorizeRepo` and the token
 store are `lib/repo-token-store.ts`; the pure half (hashing, setup card, `.env`
 block, target guards) is `lib/repo-token.ts`. A bearer that does not start
 `ariko_` is refused without a database read, which is what lets the retired
@@ -876,6 +876,16 @@ quietly becoming false:
   is refused **even with a blank narrative**: writing it would put the door's
   text live with no review, the one thing this door exists not to do. Refusal
   text is `(already reviewed)`.
+- **The plant's own narrative is the exception, and it is written live.**
+  `plant: { content, description? }` carries no slug (the token names the plant,
+  and a pod may share its slug) and has no visibility check, by the maintainer's
+  decision of 2026-12-22: most plants are public, so the private-only rule would
+  have closed the door on nearly all of them. The review is the skill's "show the
+  draft and wait". The store writes it last, so a refusal elsewhere leaves the
+  live page alone, and filters on the content it merged from, so an admin save
+  made meanwhile is refused rather than clobbered. A blank half is refused,
+  because it would erase the stored one. The ping returns the stored narrative so
+  an agent edits the current text.
 - **The door cannot publish.** `state`, `visibility`, `kind`, `type`,
   `parents`, `exhibited` are refused keys, and so is any other key, by name
   (`unknown key descripton`) — a typo must not be a silently dropped field.
