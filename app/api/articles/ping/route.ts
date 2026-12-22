@@ -4,7 +4,9 @@
 // ariko-article skill calls this before writing a word: a 200 proves the token,
 // the network allowlist and the URL in one request, and the body is the scope
 // the agent may anchor to — the plant, its pods, and the beans under them (or
-// directly under the plant). Read-only; reads the database directly (never the
+// directly under the plant). `narrative` is the plant's own, as stored in both
+// languages: an agent edits that text, and most plants are public, so it needs
+// the current words and whether they are live. Read-only; reads the database directly (never the
 // cached garden — a pod planted a minute ago must be visible here).
 
 import { authorizeRepo } from "../../../../lib/repo-token-store";
@@ -26,7 +28,7 @@ export async function GET(request: Request): Promise<Response> {
   if (!repo.ok) return Response.json({ error: "unauthorized" }, { status: 401 });
 
   const db = await getDb();
-  const plant = await db.collection<Plant>("plants").findOne({ slug: repo.plant }, { projection: { _id: 1 } });
+  const plant = await db.collection<Plant>("plants").findOne({ slug: repo.plant }, { projection: { _id: 0, visibility: 1, description: 1, content: 1 } });
   if (!plant) return Response.json({ error: `plant ${repo.plant} no longer exists` }, { status: 404 });
 
   const pods = await db
@@ -46,6 +48,11 @@ export async function GET(request: Request): Promise<Response> {
 
   return Response.json({
     plant: repo.plant,
+    narrative: {
+      visibility: plant.visibility ?? "public",
+      description: plant.description ?? null,
+      content: plant.content ?? null,
+    },
     pods: pods.map((p) => ({ slug: p.slug, name: resolveText(p.name), visibility: p.visibility ?? "public" })),
     beans: beans.map((b) => ({
       slug: b.slug,

@@ -64,10 +64,16 @@ test("admin links name the kind each narrative turned out to be", { skip: !hasDb
   assert.deepEqual((await res.json()).admin, [`/admin/pod/${POD}`, `/admin/bean/${P}bean`]);
 });
 
+test("the plant's narrative alone → written, with the plant's admin link", { skip: !hasDb }, async () => {
+  const res = await POST(req({ plant: { content: { fr: "Texte" } } }, `Bearer ${token}`));
+  assert.equal(res.status, 200);
+  assert.deepEqual((await res.json()).admin, [`/admin/plant/${PLANT}`]);
+});
+
 test("repo token + legacy shape → 400 naming the v2 shape", { skip: !hasDb }, async () => {
   const res = await POST(req({ container: `pod:${POD}`, narrative: "x" }, `Bearer ${token}`));
   assert.equal(res.status, 400);
-  assert.match((await res.json()).error, /essays, narratives/);
+  assert.match((await res.json()).error, /essays, narratives, plant/);
 });
 
 // The retirement pin. ARTICLES_TOKEN used to open this door on its own shape and

@@ -1,11 +1,11 @@
 ---
 name: ariko-article
 description: >
-  Write an essay about THIS repo's project, or rewrite the narrative of the
-  project or one of its features, and post it to Ariko as a draft — images
+  Write an essay about THIS repo's project, or write and edit the narrative of
+  the project's page or of one of its features, and post it to Ariko — images
   included — once the maintainer approves it. Use whenever someone asks to
-  write, publish, post or draft an article, essay, blog post, write-up or
-  feature narrative "for Ariko" or "on the portfolio". Nothing is committed to
+  write, edit, publish, post or draft an article, essay, blog post, write-up,
+  project page or narrative "for Ariko" or "on the portfolio". Nothing is committed to
   this repo.
 ---
 
@@ -13,21 +13,27 @@ description: >
 
 Ariko is the maintainer's portfolio. This repo is one **plant** there; the
 plant is split into **pods** (an app, a platform, an area of the product) and
-its features are **beans** inside them. You write one of two things:
+its features are **beans** inside them. You write one of three things:
 
 | Kind | What it is | Lands as |
 |---|---|---|
 | **Essay** | A dated piece — a redesign told, a decision explained, a release looked back on — about some pods and/or beans, or about the whole project. | A draft sprout of kind `essay`, shown in the journals of what it is `about` (or the plant's, with no `about`). |
 | **Narrative** | What one pod, or one feature, **is now** and how it got there. Rewritten in place, never appended. | The pod's or bean's `content`. |
+| **Plant narrative** | What the whole project **is** and how it got there: the body of its page. Rewritten in place. | The plant's `content` — **live at once if the plant is public**. |
 
+"Write the project's page" / "present the project" → plant narrative.
 "Write about how we redesigned the feed" → essay. "Update the feed's
 narrative" / "describe what the feed does now" → narrative. If you cannot tell,
 ask — one question.
 
-**You can only write what is still private.** A pod or bean the maintainer has
+**The plant's narrative has no draft stage.** If the ping says the plant is
+`"public"`, visitors read your text the moment you post it. Say so when you ask
+for approval, and never post it without an explicit yes.
+
+**Everything else you can only write while it is private.** A pod or bean the maintainer has
 published is reviewed work: this door refuses it (`already reviewed`) — even if
 its narrative is blank — and so it refuses an essay that was published. The
-door never publishes; the maintainer does, in the admin.
+door never changes a visibility; the maintainer does, in the admin.
 
 ## 0. Before anything: ping
 
@@ -39,9 +45,15 @@ It returns your scope:
 
 ```json
 { "plant": "pbbls",
+  "narrative": { "visibility": "public", "description": …, "content": { "en": "…", "fr": "…" } },
   "pods":  [{ "slug": "pbbls-ios", "name": "…", "visibility": "private" }, …],
   "beans": [{ "slug": "feed", "name": "…", "pod": "pbbls-ios", "visibility": "private", "projected"?: true }, …] }
 ```
+
+`narrative` is the plant's own, as stored (`content` is `null` when there is none;
+a plain string is English). **To edit it, start from that text**: a post replaces
+the whole half it names, and the previous version is not kept. Save a copy in
+your scratchpad first.
 
 You may only write about the plant, those pods and those beans (or a new bean
 you create with a narrative in the same post). A pod or bean with
@@ -68,8 +80,8 @@ in the repo, never committed**: the repo does not store content or assets.
   the inline form only; `![alt][id]` reference images are refused.
 - Mention another Ariko entity inline with `:entity[Label]{ref=bean:slug}` —
   this is how you point at something outside your plant.
-- English always; French when asked, as an **adaptation** in "tu", not a
-  literal translation. Both go in `{ "en": "…", "fr": "…" }`.
+- English always, French when asked, unless the maintainer asks for French only.
+  French is an **adaptation** in "tu", not a literal translation. Both go in `{ "en": "…", "fr": "…" }`.
 - Essay slug: kebab-case, specific (`feed-redesign-2026`), not a bean's slug.
   Date: the day the thing happened or the day of writing, `YYYY-MM-DD`.
 - Alt text on every image says what the image shows, not "screenshot".
@@ -252,6 +264,10 @@ curl -sS -w '\nHTTP %{http_code}\n' -X POST -H "Authorization: Bearer $ARIKO_TOK
 
 ```json
 {
+  "plant": {
+    "description": { "fr": "Une ligne." },
+    "content": { "fr": "…" }
+  },
   "essays": [{
     "slug": "feed-redesign-2026",
     "date": "2026-11-14",
@@ -273,6 +289,10 @@ curl -sS -w '\nHTTP %{http_code}\n' -X POST -H "Authorization: Bearer $ARIKO_TOK
 }
 ```
 
+- Send only the keys you need: `plant`, `essays` and `narratives` are each optional.
+- `plant` takes `content` (required) and `description`, no slug: the token names
+  the plant. A blank half is refused (`content.en is blank`); omit it to keep what
+  is stored.
 - `about`: bare slugs from the ping — pods' and beans'. **Omit it** for an essay
   about the whole project (it lands in the plant's journal); if present, list
   at least one.
@@ -307,6 +327,8 @@ Responses:
   unless `written` lists something**: that happens only when a race interrupted
   the batch mid-way, and what it lists is private/draft. Either way, fix what
   `refused` names and **re-post the whole payload** — it is safe to repeat.
+  `plant:<slug> (changed meanwhile …)` means the maintainer edited the page since
+  you posted: ping again, redo your edit on the new text, and show it again.
   A rare 409 may carry only `{ "error": "refused: a slug was taken mid-write; …" }`
   (no `refused` list): someone created that slug a moment ago. Re-ping and retry.
 
@@ -314,8 +336,9 @@ Responses:
 
 Tell the maintainer what was posted and give the admin links: each `admin`
 path from the response, prefixed with `ARIKO_URL`
-(`https://www.ariko.app/admin/sprout/<slug>` etc.). It is a draft: they review
-and publish it there.
+(`https://www.ariko.app/admin/sprout/<slug>` etc.). Essays, pods and beans are drafts:
+they review and publish them there. A public plant's narrative is already live:
+say so, and link `https://www.ariko.app/plant/<slug>`.
 
 ## Troubleshooting
 

@@ -299,3 +299,37 @@ test("a public pod is refused even when its content is blank", { skip: !hasDb },
   assert.deepEqual(r, { ok: false, refused: [`pod:${POD} (already reviewed)`], written: [] });
   assert.equal((await db.collection("pods").findOne({ slug: POD }))?.content, undefined);
 });
+
+test("the plant's narrative is written on a public plant, keeping the other half, relations and visibility", { skip: !hasDb }, async () => {
+  const plants = (await getDb()).collection("plants");
+  await plants.updateOne({ slug: PLANT }, {
+    $set: { visibility: "public", content: "EN", description: "D", relations: [{ kind: "inspired-by", ref: "plant:x" }] },
+  });
+  const r = await writeArticlesV2(PLANT, {
+    plant: { content: { fr: `FR :entity[x]{ref=bean:${BEAN}}` }, description: { fr: "DF" } },
+  });
+  assert.deepEqual(r, { ok: true, essays: [], narratives: [], written: [`plant:${PLANT}`] });
+  const p = await plants.findOne({ slug: PLANT });
+  assert.deepEqual(p?.content, { en: "EN", fr: `FR :entity[x]{ref=bean:${BEAN}}` });
+  assert.deepEqual(p?.description, { en: "D", fr: "DF" });
+  assert.equal(p?.visibility, "public");
+  assert.deepEqual(p?.relations.map((x: { ref: string }) => x.ref), ["plant:x", `bean:${BEAN}`]);
+  // …and rewritten, with no `(already reviewed)`; an omitted description stays.
+  assert.equal((await writeArticlesV2(PLANT, { plant: { content: { fr: "FR2" } } })).ok, true);
+  const again = await plants.findOne({ slug: PLANT });
+  assert.deepEqual(again?.content, { en: "EN", fr: "FR2" });
+  assert.deepEqual(again?.description, { en: "D", fr: "DF" });
+});
+
+test("a plant with no content yet takes a first narrative; the other plant is untouched", { skip: !hasDb }, async () => {
+  assert.equal((await writeArticlesV2(PLANT, { plant: { content: { fr: "FR" } } })).ok, true);
+  const plants = (await getDb()).collection("plants");
+  assert.deepEqual((await plants.findOne({ slug: PLANT }))?.content, { fr: "FR" });
+  assert.equal((await plants.findOne({ slug: ELSEWHERE }))?.content, undefined);
+});
+
+test("a refusal elsewhere in the batch leaves the plant's narrative alone", { skip: !hasDb }, async () => {
+  const r = await writeArticlesV2(PLANT, { plant: { content: "x" }, narratives: [{ slug: FOREIGN_BEAN, content: "x" }] });
+  assert.equal(r.ok, false);
+  assert.equal((await (await getDb()).collection("plants").findOne({ slug: PLANT }))?.content, undefined);
+});

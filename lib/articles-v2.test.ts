@@ -18,6 +18,7 @@ const v = (body: unknown) => validateArticlesV2(body, { host: HOST });
 test("isV2Shape keys on essays/narratives", () => {
   assert.equal(isV2Shape({ essays: [] }), true);
   assert.equal(isV2Shape({ narratives: [] }), true);
+  assert.equal(isV2Shape({ plant: {} }), true);
   assert.equal(isV2Shape({ container: "pod:x" }), false);
   assert.equal(isV2Shape(null), false);
 });
@@ -33,7 +34,7 @@ test("the payload must carry something", () => {
 
 test("mixing the legacy shape in is refused", () => {
   const r = v({ essays: [essay()], container: "pod:pbbls" });
-  assert.deepEqual(r, { ok: false, error: "container is a legacy key — v2 takes essays and narratives only" });
+  assert.deepEqual(r, { ok: false, error: "container is a legacy key — v2 takes essays, narratives and plant only" });
 });
 
 for (const key of ["state", "visibility", "kind", "type", "parents", "exhibited"]) {
@@ -107,4 +108,22 @@ test("staging: an SVG outside a figure is refused even when Ariko hosts it", () 
   assert.deepEqual(v({ essays: [essay({ content: `:::figure\n![clock](${svg})\n:::` })] }), { ok: true });
   const r = v({ essays: [essay({ content: `![clock](${svg})` })] }) as { error: string };
   assert.equal(r.error, `feed-redesign: content: ${svg}: SVG is accepted only inside :::figure`);
+});
+
+test("the plant's own narrative: content, an optional description, nothing else", () => {
+  const err = (plant: unknown) => (v({ plant }) as { error: string }).error;
+  assert.deepEqual(v({ plant: { content: { fr: "Texte" }, description: { fr: "Ligne" } } }), { ok: true });
+  assert.match(err("x"), /plant must be an object/);
+  assert.match(err({}), /plant: content/);
+  assert.equal(err({ content: "x", slug: "pbbls" }), "plant: unknown key slug");
+  assert.equal(err({ content: "x", visibility: "public" }), "plant: visibility is not accepted on this door");
+  assert.match(err({ content: { fr: "![a](https://elsewhere.test/a.png)" } }), /^plant: content\.fr: /);
+  assert.match(err({ content: { fr: ":::callout\nopen" } }), /unclosed/);
+});
+
+test("a blank half of the plant's narrative is refused: it would erase the stored one", () => {
+  assert.deepEqual(v({ plant: { content: { en: " ", fr: "Texte" } } }), {
+    ok: false, error: "plant: content.en is blank — omit it to keep what is stored",
+  });
+  assert.equal(v({ plant: { content: "x", description: "" } }).ok, false);
 });

@@ -10,6 +10,15 @@
 // their preconditions in their filters so a human publishing mid-write turns
 // into a refusal, not a clobber.
 //
+// THE PLANT'S OWN NARRATIVE IS THE ONE THING THIS DOOR WRITES LIVE. Most plants
+// are public and the maintainer decided (2026-12-22) that agents write and
+// rewrite their narratives all the same, so `payload.plant` has no visibility
+// check; the review is the approval the ariko-article skill asks for before it
+// posts. It goes LAST, so nothing live changes when anything else is refused,
+// and its filter demands the content it was merged from, so a save made in the
+// admin meanwhile is refused rather than clobbered. Pods, beans and essays keep
+// the private-only rule below.
+//
 // It never writes `state: "published"` or `visibility` on anything but a bean
 // it creates (private). Relations hand-authored in the admin are kept:
 // mergeMirrored over the STORED list, never over `undefined` — the v2 door is
@@ -45,7 +54,7 @@ import { createBean, createSprout, SlugExistsError } from "./botanical";
 import type { ArticlesV2 } from "./articles-v2";
 
 export type V2Result =
-  // `written` lists refs (pod:/bean:/sprout:) in write order — the route turns them into admin links.
+  // `written` lists refs (pod:/bean:/sprout:/plant:) in write order — the route turns them into admin links.
   | { ok: true; essays: string[]; narratives: string[]; written: string[] }
   | { ok: false; refused: string[]; written: string[] };
 
@@ -72,7 +81,7 @@ export async function writeArticlesV2(plant: string, payload: ArticlesV2): Promi
   const written: string[] = [];
   const failed = (...why: string[]): V2Result => ({ ok: false, refused: why, written });
 
-  const plantDoc = await db.collection<Plant>("plants").findOne({ slug: plant }, { projection: { _id: 1 } });
+  const plantDoc = await db.collection<Plant>("plants").findOne({ slug: plant });
   if (!plantDoc) return failed(`plant:${plant} (unknown)`);
 
   const pods = await db
@@ -254,6 +263,22 @@ export async function writeArticlesV2(plant: string, payload: ArticlesV2): Promi
       }
       written.push(`sprout:${e.slug}`);
     }
+  }
+
+  if (payload.plant) {
+    const { content: posted, description } = payload.plant;
+    const content = mergeText(plantDoc.content, posted);
+    const set: Record<string, unknown> = {
+      content,
+      relations: mergeMirrored(plantDoc.relations, extractRefs(content)),
+    };
+    if (description !== undefined) set.description = mergeText(plantDoc.description, description);
+    const r = await db
+      .collection("plants")
+      // `null` matches an absent field too.
+      .updateOne({ slug: plant, content: plantDoc.content ?? null }, { $set: set });
+    if (r.matchedCount === 0) return failed(`plant:${plant} (changed meanwhile — ping again and redo the edit)`);
+    written.push(`${PLANT_PREFIX}${plant}`);
   }
 
   return { ok: true, essays: essays.map((e) => e.slug), narratives: narratives.map((n) => n.slug), written };
