@@ -24,16 +24,20 @@
   font-size: 16px; line-height: 1.5; font-weight: 400;
   padding: 76px 0 64px;
 }
-/* the two banks: the pond is the section */
+/* beside the project rail the pond is a pool of its own, not a band across the page */
+@media (min-width: 80rem) {
+  .lsc { width: 100%; max-width: var(--showcase-w); margin: 0 auto; border-radius: 40px; }
+}
+/* the two banks: the pond is the section, and their outline's straight side falls outside it */
 .lsc .bank { position: absolute; left: 0; right: 0; height: 60px; z-index: 0; pointer-events: none; }
 .lsc .bank svg { display: block; width: 100%; height: 100%; }
-.lsc .bank.top { top: 0; } .lsc .bank.bottom { bottom: 0; z-index: 2; } /* the near bank runs in front of the knoll, so the knoll is rooted in it */
+.lsc .bank.top { top: -2px; } .lsc .bank.bottom { bottom: -2px; z-index: 2; } /* the near bank runs in front of the knoll, so the knoll is rooted in it */
 .lsc .water { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .lsc .water svg.rings { position: absolute; overflow: visible; }
 .lsc .water img { position: absolute; height: auto; }
 
 .lsc .grid {
-  position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 0 40px;
+  position: relative; z-index: 1; padding: 0 40px;
   display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: end;
 }
 

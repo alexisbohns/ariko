@@ -43,7 +43,7 @@
 /* ── Wrapper ──────────────────────────────────────────────────────────── */
 .arkc {
   position: relative; isolation: isolate; overflow: hidden;
-  margin: 0 12px; border-radius: 56px;
+  width: calc(100% - 24px); max-width: var(--showcase-w); margin: 0 auto; border-radius: 56px;
   background: var(--md-surface);
   color: var(--md-on-surface);
   font-family: var(--font-inclusive-sans), system-ui, sans-serif; font-size: 16px; line-height: 1.5;
@@ -54,7 +54,6 @@
 .arkc-inner {
   display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
   gap: clamp(32px, 4vw, 64px); align-items: center;
-  max-width: 1440px; margin: 0 auto;
   padding: 16px 16px 16px clamp(32px, 5vw, 80px);
 }
 .arkc-flower {
@@ -224,7 +223,7 @@
 
 /* ── ≤ 720: still a gallery: one card per stop, neighbours peeking ── */
 @media (max-width: 720px) {
-  .arkc { margin: 0 8px; border-radius: 36px; --node-w: calc(100vw - 96px); --gap: 16px; }
+  .arkc { width: calc(100% - 16px); border-radius: 36px; --node-w: calc(100vw - 96px); --gap: 16px; }
   .arkc-inner { padding: 0; gap: 0; }
   .arkc-info { display: flex; padding: 40px 20px 32px; }
   .arkc-info > .arkc-desc { margin: 22px 0 0; font-size: 18px; }

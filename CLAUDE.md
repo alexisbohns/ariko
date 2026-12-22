@@ -457,7 +457,7 @@ while quietly becoming false.
   `node:fs` and a showcase is server-safe). "Since 2026" is hard-coded in each
   section until the model has the field. Adding one is a component, a
   stylesheet, its assets under `public/showcase/<name>/` and a line in the
-  registry. Four things pass `tsc`, `npm test` and `npm run build` while being
+  registry. These things pass `tsc`, `npm test` and `npm run build` while being
   broken, and `lib/showcase-source.test.ts` pins each: the stylesheet is plain
   global CSS written against generic names (`.stage`, `.phone`, `.band`), so
   **every rule is scoped under the section's root class** or it restyles
@@ -465,7 +465,11 @@ while quietly becoming false.
   (`"Lsc DynaPuff"`, `"Arkc DynaPuff"` — two cuts of one family under one name
   merge, and each section draws with whichever file loaded last); every
   `/showcase/…` path named exists in `public/`; and the root carries
-  `id={slug}`, which is what the home page's project rail links to. The
+  `id={slug}`, which is what the home page's project rail links to. Two more
+  are about sharing one page: **a root class is nobody else's class** — the
+  clearing's was `.sc`, so were Pebbles' small caps, and three captions became
+  sky-blue boxes one screen high — and every section is capped by
+  `--showcase-w` (`app/globals.css`), which keeps the rail's room clear. The
   galleries are script-free — radios and `<label for>` for Pebbles and La
   Source, a scroll-snap track with `#anchor` pager links for Arkaik — and
   `components/showcase/enhance.tsx` is the one island: it renders `null` and
