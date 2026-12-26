@@ -6,6 +6,7 @@ import { getPublicDataset } from "@/lib/garden-cache";
 import { beanCoverFor, podCoverFrom, type BeanCover } from "@/lib/bean-cover";
 import { roleLine } from "@/lib/plant-role";
 import { splitPlantsByStatus } from "@/lib/plant-status";
+import { inHomeOrder } from "@/lib/home-order";
 import { cloudinaryThumb } from "@/lib/image-url";
 import { ProfanePreload } from "@/components/brand/profane-preload";
 import { BeanCover as BeanCoverArt } from "@/components/bean-cover";
@@ -42,7 +43,7 @@ type Entry = {
 export default async function DirectoryPage() {
   const lang = await currentLang();
   const data = await getPublicDataset();
-  const { active, inactive } = splitPlantsByStatus(data.getPlants());
+  const { active, inactive } = splitPlantsByStatus(inHomeOrder(data.getPlants()));
   const unrooted = data.unrootedPods();
   const standalone = data.standaloneBeans();
 
